@@ -1,0 +1,21 @@
+# 光秀軍団 設定ファイル
+
+# 兵力構成
+workers: 6      # 足軽の人数（1-8）
+testers: 3      # 目付の人数（1-3）
+
+# 言語設定
+language: ja    # ja / en
+
+# タイムゾーン設定
+timezone: Asia/Tokyo  # JSTを使用
+
+# Claude Code設定
+skip_permissions: true   # --dangerously-skip-permissions
+wait_time: 20            # 武将覚醒待機時間（秒）
+
+# Windows Terminal設定
+maximized: true          # 最大化で起動
+
+# ログ設定
+log_retention_days: 30   # ログ保存期間（日）

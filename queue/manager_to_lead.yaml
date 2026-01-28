@@ -1,0 +1,560 @@
+# ═══════════════════════════════════════════════════════════════════════════
+#  ██████╗███████╗███╗   ██╗███╗   ███╗███████╗████████╗███████╗██╗   ██╗
+# ██╔════╝██╔════╝████╗  ██║████╗ ████║██╔════╝╚══██╔══╝██╔════╝██║   ██║
+# ╚█████╗ █████╗  ██╔██╗ ██║██╔████╔██║█████╗     ██║   ███████╗██║   ██║
+#  ╚═══██╗██╔══╝  ██║╚██╗██║██║╚██╔╝██║██╔══╝     ██║   ╚════██║██║   ██║
+# ██████╔╝███████╗██║ ╚████║██║ ╚═╝ ██║███████╗   ██║   ███████║╚██████╔╝
+# ╚═════╝ ╚══════╝╚═╝  ╚═══╝╚═╝     ╚═╝╚══════╝   ╚═╝   ╚══════╝ ╚═════╝
+#
+#  【殲滅戦】P2・P3課題の完全制圧 - 天下布武
+#  cmd_004 対応 - 殿より殲滅戦の命！
+# ═══════════════════════════════════════════════════════════════════════════
+
+queue:
+  # ═══════════════════════════════════════════════════════════════════════════
+  #  【P2課題】5件 - 即時殲滅（第一波・並列実行）
+  # ═══════════════════════════════════════════════════════════════════════════
+
+  - id: task_P2_1
+    parent_cmd: cmd_004
+    priority: P2
+    description: |
+      【P2-1】全スクリプトにset -euo pipefail追加
+
+      ■ 対象ファイル:
+      - status.sh
+      - health_check.sh
+      - rotate_logs.sh
+      - init_project.sh
+      - watch_notification.sh
+
+      ■ 修正内容:
+      各スクリプト冒頭に以下を追加（既存のものは確認のみ）:
+      ```bash
+      #!/bin/bash
+      set -euo pipefail
+      ```
+
+      ■ 注意事項:
+      - 既に設定済みのスクリプトはスキップ
+      - start.sh, launch.sh, stop.sh は既に設定済みか確認
+
+      ■ 報告先: queue/reports/task_P2_1_set_options.md
+    status: pending
+    assigned_to: worker1
+    pane: "0.3"
+    report_to: "queue/reports/task_P2_1_set_options.md"
+
+  - id: task_P2_2
+    parent_cmd: cmd_004
+    priority: P2
+    description: |
+      【P2-2】launch.shにWSL環境チェック追加
+
+      ■ 対象ファイル: launch.sh
+
+      ■ 修正内容:
+      1. OS判定処理を追加
+         - WSL: Windows Terminal / wt.exe を使用
+         - Mac: Terminal.app または iTerm2
+         - Linux: gnome-terminal / xterm 等
+      2. 各環境で適切なターミナル起動コマンドを実行
+      3. 環境判定に失敗した場合のフォールバック処理
+
+      ■ 参考:
+      ```bash
+      if grep -qi microsoft /proc/version 2>/dev/null; then
+          # WSL
+      elif [[ "$(uname)" == "Darwin" ]]; then
+          # Mac
+      else
+          # Linux
+      fi
+      ```
+
+      ■ 報告先: queue/reports/task_P2_2_wsl_check.md
+    status: pending
+    assigned_to: worker2
+    pane: "0.4"
+    report_to: "queue/reports/task_P2_2_wsl_check.md"
+
+  - id: task_P2_3
+    parent_cmd: cmd_004
+    priority: P2
+    description: |
+      【P2-3】報告書形式の整理・テンプレート参照不整合解消
+
+      ■ 対象ファイル:
+      - templates/ 配下全ファイル
+      - CLAUDE.md のテンプレート説明部分
+
+      ■ 修正内容:
+      1. templates/report.yaml → templates/report.md に変更（既存なら統一）
+      2. CLAUDE.md の「指令テンプレート」セクションを更新
+         - 全テンプレートファイルを正確にリスト
+         - 各テンプレートの用途説明を追加
+      3. テンプレート間の形式を統一（Markdown形式）
+
+      ■ 報告先: queue/reports/task_P2_3_templates.md
+    status: pending
+    assigned_to: worker3
+    pane: "0.5"
+    report_to: "queue/reports/task_P2_3_templates.md"
+
+  - id: task_P2_4
+    parent_cmd: cmd_004
+    priority: P2
+    description: |
+      【P2-4】複合障害シナリオ追加
+
+      ■ 対象ファイル: docs/disaster_recovery.md
+
+      ■ 追加すべきシナリオ:
+      1. 複数足軽同時停止
+         - 原因: メモリ不足、API制限等
+         - 検知方法、復旧手順
+      2. 軍師（Manager）停止
+         - 影響範囲、復旧手順
+         - 侍大将への直接指示切り替え
+      3. ペイン消失
+         - tmuxペインが予期せず終了
+         - 再作成手順
+      4. queue/ファイル破損
+         - YAMLパースエラー
+         - バックアップからの復元
+
+      ■ 報告先: queue/reports/task_P2_4_disaster.md
+    status: pending
+    assigned_to: worker4
+    pane: "0.6"
+    report_to: "queue/reports/task_P2_4_disaster.md"
+
+  - id: task_P2_5
+    parent_cmd: cmd_004
+    priority: P2
+    description: |
+      【P2-5】alert_check.sh新規作成
+
+      ■ 新規作成: alert_check.sh
+
+      ■ 機能要件:
+      1. 3回連続失敗検知
+         - queue/reports/ の失敗レポートをスキャン
+         - 同一タスクの連続失敗を検出
+      2. 異常状態アラート
+         - 足軽/目付の応答なし検知
+         - タスク滞留（長時間pending）検知
+      3. 殿への通知機能
+         - status/notification.yaml への書き込み
+         - 重大度に応じた通知レベル設定
+
+      ■ スクリプト構成:
+      ```bash
+      #!/bin/bash
+      set -euo pipefail
+      # 失敗検知、アラート、通知の各関数
+      ```
+
+      ■ 報告先: queue/reports/task_P2_5_alert.md
+    status: pending
+    assigned_to: worker5
+    pane: "0.7"
+    report_to: "queue/reports/task_P2_5_alert.md"
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  #  【P3課題】8件 - 完全制圧（第一波〜第二波）
+  # ═══════════════════════════════════════════════════════════════════════════
+
+  - id: task_P3_1
+    parent_cmd: cmd_004
+    priority: P3
+    description: |
+      【P3-1】タイムスタンプ形式統一（第一波・並列実行可）
+
+      ■ 対象:
+      - 全YAMLファイル（queue/, config/, status/）
+      - ドキュメント内のタイムスタンプ例
+
+      ■ 修正内容:
+      ISO 8601形式（タイムゾーン付き）に統一:
+      - 現行: "2026-01-28T12:00:00"
+      - 修正後: "2026-01-28T12:00:00+09:00"
+
+      ■ 注意:
+      - docs/schemas.md のタイムスタンプ定義も更新
+      - 例示のみ修正（実データは侍大将が管理）
+
+      ■ 報告先: queue/reports/task_P3_1_timestamp.md
+    status: pending
+    assigned_to: worker6
+    pane: "0.8"
+    report_to: "queue/reports/task_P3_1_timestamp.md"
+
+  - id: task_P3_2
+    parent_cmd: cmd_004
+    priority: P3
+    description: |
+      【P3-2】CLAUDE.md重複記載整理
+
+      ■ 対象ファイル: CLAUDE.md
+
+      ■ 問題点:
+      - 36行目付近: stop.sh, status.sh の記載
+      - 77行目付近: status.sh の重複記載
+
+      ■ 修正内容:
+      1. ファイル構成セクションに一元化
+      2. 重複を削除
+      3. 各スクリプトの説明を簡潔に統一
+
+      ■ 報告先: queue/reports/task_P3_2_claude_dedup.md
+    status: pending
+    depends_on: [task_P2_1]
+    assigned_to: worker1
+    pane: "0.3"
+    report_to: "queue/reports/task_P3_2_claude_dedup.md"
+
+  - id: task_P3_3
+    parent_cmd: cmd_004
+    priority: P3
+    description: |
+      【P3-3】再試行間隔の定義追記
+
+      ■ 対象ファイル: docs/error_handling.md
+
+      ■ 追記内容:
+      1. 再試行のタイミング
+         - 即時リトライ: 一時的エラー（API timeout等）
+         - 待機後リトライ: リソース不足等
+      2. 再試行間隔
+         - 1回目: 即時
+         - 2回目: 30秒後
+         - 3回目: 殿に判断を仰ぐ
+      3. バックオフ戦略（オプション）
+
+      ■ 報告先: queue/reports/task_P3_3_retry_interval.md
+    status: pending
+    depends_on: [task_P2_2]
+    assigned_to: worker2
+    pane: "0.4"
+    report_to: "queue/reports/task_P3_3_retry_interval.md"
+
+  - id: task_P3_4
+    parent_cmd: cmd_004
+    priority: P3
+    description: |
+      【P3-4】OS判定ロジック追加
+
+      ■ 対象ファイル: launch.sh, start.sh
+
+      ■ 修正内容:
+      1. 共通のOS判定関数を作成
+         ```bash
+         detect_os() {
+             if grep -qi microsoft /proc/version 2>/dev/null; then
+                 echo "wsl"
+             elif [[ "$(uname -s)" == "Darwin" ]]; then
+                 echo "mac"
+             else
+                 echo "linux"
+             fi
+         }
+         ```
+      2. 各スクリプトで適切な処理分岐
+      3. サポート外OSの場合の警告メッセージ
+
+      ■ 報告先: queue/reports/task_P3_4_os_detect.md
+    status: pending
+    depends_on: [task_P2_3]
+    assigned_to: worker3
+    pane: "0.5"
+    report_to: "queue/reports/task_P3_4_os_detect.md"
+
+  - id: task_P3_5
+    parent_cmd: cmd_004
+    priority: P3
+    description: |
+      【P3-5】JSON Schema導入・基本設計
+
+      ■ 対象:
+      - docs/schemas.md（更新）
+      - 新規: validation/ ディレクトリ
+
+      ■ 作成内容:
+      1. validation/ ディレクトリ作成
+      2. 基本スキーマファイル作成
+         - validation/task.schema.json
+         - validation/command.schema.json
+         - validation/report.schema.json
+      3. docs/schemas.md にJSON Schema参照を追記
+
+      ■ スキーマ例:
+      ```json
+      {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^task_" },
+          "status": { "enum": ["pending", "in_progress", "completed", "failed"] }
+        }
+      }
+      ```
+
+      ■ 報告先: queue/reports/task_P3_5_json_schema.md
+    status: pending
+    depends_on: [task_P2_4]
+    assigned_to: worker4
+    pane: "0.6"
+    report_to: "queue/reports/task_P3_5_json_schema.md"
+
+  - id: task_P3_6
+    parent_cmd: cmd_004
+    priority: P3
+    description: |
+      【P3-6】出力検証自動化スクリプト作成
+
+      ■ 新規作成: validate_report.sh
+
+      ■ 機能要件:
+      1. 報告書の必須項目チェック
+         - task_id, status, timestamp 必須
+         - 結果サマリー必須
+      2. 形式検証
+         - YAML/Markdown構文チェック
+         - タイムスタンプ形式チェック
+      3. 終了コード
+         - 0: 検証OK
+         - 1: 必須項目不足
+         - 2: 形式エラー
+
+      ■ 使用方法:
+      ```bash
+      ./validate_report.sh queue/reports/task_xxx.md
+      ```
+
+      ■ 報告先: queue/reports/task_P3_6_validate.md
+    status: pending
+    depends_on: [task_P2_5]
+    assigned_to: worker5
+    pane: "0.7"
+    report_to: "queue/reports/task_P3_6_validate.md"
+
+  - id: task_P3_7
+    parent_cmd: cmd_004
+    priority: P3
+    description: |
+      【P3-7】足軽間情報共有機構設計
+
+      ■ 新規作成:
+      - queue/shared/ ディレクトリ
+      - queue/shared/README.md（プロトコル定義）
+
+      ■ 設計内容:
+      1. 共有コンテキスト用ディレクトリ構造
+         ```
+         queue/shared/
+         ├── README.md          # 使用規約
+         ├── context.yaml       # 共有コンテキスト
+         └── findings/          # 発見事項共有
+         ```
+      2. 共有プロトコル
+         - 書き込み権限: 全足軽
+         - 読み取り権限: 全員
+         - 競合解決: タイムスタンプ優先
+      3. 使用ガイドライン
+
+      ■ 報告先: queue/reports/task_P3_7_shared.md
+    status: pending
+    depends_on: [task_P3_1]
+    assigned_to: worker6
+    pane: "0.8"
+    report_to: "queue/reports/task_P3_7_shared.md"
+
+  - id: task_P3_8
+    parent_cmd: cmd_004
+    priority: P3
+    type: documentation
+    description: |
+      【P3-8】ドキュメント改善（目付壱号担当）
+
+      ■ 対象ファイル: CLAUDE.md, QUICKREF.md
+
+      ■ 追加内容:
+      1. クイックスタートガイド
+         - 5分で始める光秀軍団
+         - 最小構成での起動手順
+      2. トラブルシューティング
+         - よくある問題と解決策
+         - エラーメッセージ一覧
+      3. FAQ
+         - 「ペインが反応しない」
+         - 「タスクが進まない」
+         - 「通知が届かない」
+
+      ■ 報告先: queue/reports/task_P3_8_docs.md
+    status: pending
+    assigned_to: tester1
+    pane: "0.9"
+    report_to: "queue/reports/task_P3_8_docs.md"
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  #  【目付隊】検証任務
+  # ═══════════════════════════════════════════════════════════════════════════
+
+  - id: task_V_P2
+    parent_cmd: cmd_004
+    type: verification
+    priority: P2
+    description: |
+      【目付壱号】P2修正の動作検証（P3-8と並行）
+
+      ■ 検証対象:
+      - task_P2_1: set -euo pipefail追加
+      - task_P2_2: WSL環境チェック
+      - task_P2_3: テンプレート整理
+      - task_P2_4: 複合障害シナリオ
+      - task_P2_5: alert_check.sh
+
+      ■ 検証内容:
+      1. 各スクリプトの実行テスト
+      2. エラー時の挙動確認
+      3. alert_check.sh の機能テスト
+
+      ■ 報告先: queue/reports/task_V_P2_verify.md
+    status: pending
+    depends_on: [task_P2_1, task_P2_2, task_P2_3, task_P2_4, task_P2_5]
+    assigned_to: tester1
+    pane: "0.9"
+    report_to: "queue/reports/task_V_P2_verify.md"
+
+  - id: task_V_P3
+    parent_cmd: cmd_004
+    type: verification
+    priority: P3
+    description: |
+      【目付弐号】P3修正の整合性検証
+
+      ■ 検証対象:
+      - task_P3_1〜P3_8 全タスク
+
+      ■ 検証内容:
+      1. タイムスタンプ形式の統一確認
+      2. CLAUDE.md の重複解消確認
+      3. JSON Schemaの妥当性
+      4. 新規スクリプトの動作確認
+      5. ドキュメント追加内容のレビュー
+
+      ■ 報告先: queue/reports/task_V_P3_verify.md
+    status: pending
+    depends_on: [task_P3_2, task_P3_3, task_P3_4, task_P3_5, task_P3_6, task_P3_7, task_P3_8]
+    assigned_to: tester2
+    pane: "0.10"
+    report_to: "queue/reports/task_V_P3_verify.md"
+
+  - id: task_TENKA_FUBU
+    parent_cmd: cmd_004
+    type: integration_test
+    priority: critical
+    description: |
+      【目付参号】天下布武 - 最終統合テスト
+
+      ■ 検証内容:
+      1. 全スクリプトの連携動作確認
+         - start.sh → status.sh → health_check.sh
+         - alert_check.sh → notification.yaml
+      2. 全ドキュメントの整合性最終確認
+      3. 新規作成物の動作確認
+         - alert_check.sh
+         - validate_report.sh
+         - validation/ スキーマ
+         - queue/shared/ 構造
+
+      ■ 最終判定:
+      - 全検証PASS → 「天下布武！」宣言
+      - 問題あり → 詳細報告・再修正指示
+
+      ■ 報告先: queue/reports/task_TENKA_FUBU.md
+    status: pending
+    depends_on: [task_V_P2, task_V_P3]
+    assigned_to: tester3
+    pane: "0.11"
+    report_to: "queue/reports/task_TENKA_FUBU.md"
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  #  【最終報告】天下布武完了報告
+  # ═══════════════════════════════════════════════════════════════════════════
+
+  - id: task_FINAL_REPORT
+    parent_cmd: cmd_004
+    type: synthesis
+    priority: critical
+    description: |
+      【侍大将】天下布武完了報告
+
+      ■ 作成物:
+      1. output/tenka_fubu_report.md - 最終報告書
+         - 全タスク完了サマリー
+         - P2・P3課題の制圧結果
+         - 新規作成物一覧
+         - 残課題（あれば）
+      2. dashboard.md 更新
+         - cmd_004完了ステータス
+         - 天下布武宣言
+
+      ■ 報告構成:
+      ```markdown
+      # 天下布武 - 殲滅戦完了報告
+
+      ## 戦果
+      - P2課題: 5件制圧
+      - P3課題: 8件制圧
+      - 新規作成: X件
+
+      ## 詳細
+      ...
+
+      ## 天下布武！
+      ```
+
+      ■ 報告先: output/tenka_fubu_report.md, dashboard.md
+    status: pending
+    depends_on: [task_TENKA_FUBU]
+    assigned_to: lead
+    report_to: "output/tenka_fubu_report.md"
+
+metadata:
+  created_by: manager
+  created_at: "2026-01-28T20:05:00+09:00"
+  parent_command: cmd_004
+  total_tasks: 16
+  p2_count: 5
+  p3_count: 8
+  verification_count: 3
+  strategy: |
+    ╔═══════════════════════════════════════════════════════════════════════╗
+    ║                    【殲滅戦】天下布武作戦                              ║
+    ╠═══════════════════════════════════════════════════════════════════════╣
+    ║                                                                       ║
+    ║  【第一波】P2即時殲滅 + P3-1（並列実行）                              ║
+    ║  ┌─────────────────────────────────────────────────────────────────┐ ║
+    ║  │ 壱号(0.3) │ 弐号(0.4) │ 参号(0.5) │ 四号(0.6) │ 五号(0.7) │ 六号 │ ║
+    ║  │ P2-1      │ P2-2      │ P2-3      │ P2-4      │ P2-5      │ P3-1 │ ║
+    ║  │ set -e    │ WSL       │ template  │ disaster  │ alert.sh  │ time │ ║
+    ║  └─────────────────────────────────────────────────────────────────┘ ║
+    ║                              ↓ 完了後                                 ║
+    ║  【第二波】P3完全制圧（依存順に実行）                                 ║
+    ║  ┌─────────────────────────────────────────────────────────────────┐ ║
+    ║  │ 壱号→P3-2 │ 弐号→P3-3 │ 参号→P3-4 │ 四号→P3-5 │ 五号→P3-6 │      │ ║
+    ║  │ 六号→P3-7 │ 目付壱号→P3-8（並行でP2検証も）                     │ ║
+    ║  └─────────────────────────────────────────────────────────────────┘ ║
+    ║                              ↓ 完了後                                 ║
+    ║  【第三波】最終検証                                                   ║
+    ║  ┌─────────────────────────────────────────────────────────────────┐ ║
+    ║  │ 目付壱号: P2検証 │ 目付弐号: P3検証 │ 目付参号: 天下布武判定     │ ║
+    ║  └─────────────────────────────────────────────────────────────────┘ ║
+    ║                              ↓                                        ║
+    ║  【天下布武】侍大将による最終報告                                     ║
+    ║                                                                       ║
+    ╚═══════════════════════════════════════════════════════════════════════╝
+
+    全軍総動員！P2・P3課題を完全制圧し、天下布武を成し遂げよ！

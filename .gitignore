@@ -1,0 +1,30 @@
+# ログファイル
+logs/*.log
+
+# 一時的なキューファイル（運用時に生成される）
+queue/tasks/*.yaml
+queue/reports/*.md
+queue/reports/*.yaml
+!queue/tasks/.gitkeep
+!queue/reports/.gitkeep
+
+# 共有コンテキスト（運用時に生成される）
+queue/shared/context.yaml
+queue/shared/findings/*
+!queue/shared/findings/.gitkeep
+
+# 通知ファイル（運用時に更新される）
+status/notification.yaml
+
+# 成果物（プロジェクト固有）
+output/*
+!output/.gitkeep
+
+# バックアップファイル
+*.bak
+*.backup
+*~
+
+# OS固有
+.DS_Store
+Thumbs.db

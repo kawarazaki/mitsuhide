@@ -1,0 +1,105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mitsuhide.local/schemas/task.schema.json",
+  "title": "Task Schema",
+  "description": "侍大将→足軽/目付への任務スキーマ（queue/tasks/*.yaml）",
+  "type": "object",
+  "properties": {
+    "task": {
+      "oneOf": [
+        { "type": "null" },
+        { "$ref": "#/definitions/taskObject" }
+      ]
+    }
+  },
+  "required": ["task"],
+  "definitions": {
+    "taskObject": {
+      "type": "object",
+      "properties": {
+        "task_id": {
+          "type": "string",
+          "pattern": "^(task_|subtask_|test_|task_P\\d+_)\\w+$",
+          "description": "タスクID（例: task_001, subtask_001, test_001, task_P1_2）"
+        },
+        "parent_task": {
+          "type": "string",
+          "description": "親タスクID"
+        },
+        "parent_cmd": {
+          "type": "string",
+          "pattern": "^cmd_\\d{3}$",
+          "description": "親コマンドID（例: cmd_001）"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "任務内容"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["implement", "test", "research", "review", "verification", "integration_test", "synthesis"],
+          "description": "任務種別（目付用は主にtest/verification）"
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["critical", "P0", "P1", "P2", "P3", "high", "medium", "low"],
+          "description": "優先度"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["assigned", "in_progress", "done", "failed", "blocked"],
+          "description": "状態"
+        },
+        "target_path": {
+          "type": "string",
+          "description": "対象ファイル/ディレクトリパス"
+        },
+        "test_file": {
+          "type": "string",
+          "description": "テストファイルパス（目付用）"
+        },
+        "files": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "対象ファイルリスト"
+        },
+        "timestamp": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\+09:00)?$",
+          "description": "ISO 8601形式（JST推奨）"
+        },
+        "retry_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "再試行回数"
+        },
+        "depends_on": {
+          "oneOf": [
+            { "type": "string" },
+            { "type": "array", "items": { "type": "string" } },
+            { "type": "null" }
+          ],
+          "description": "依存タスクID（単一または配列）"
+        },
+        "assigned_to": {
+          "type": "string",
+          "pattern": "^(worker[1-6]|tester[1-3]|lead)$",
+          "description": "割当先"
+        },
+        "pane": {
+          "type": "string",
+          "pattern": "^0\\.(\\d|1[01])$",
+          "description": "ペイン番号（0.0〜0.11）"
+        },
+        "report_to": {
+          "type": "string",
+          "description": "報告先ファイルパス"
+        }
+      },
+      "required": ["task_id", "description", "status"],
+      "additionalProperties": true
+    }
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://mitsuhide.local/schemas/report.schema.json",
+  "title": "Report Schema",
+  "description": "足軽/目付の報告書スキーマ（queue/reports/*.yaml）",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/definitions/workerReport" },
+    { "$ref": "#/definitions/testerReport" }
+  ],
+  "definitions": {
+    "workerReport": {
+      "type": "object",
+      "properties": {
+        "worker_id": {
+          "type": "string",
+          "pattern": "^ashigaru[1-6]$",
+          "description": "足軽ID（ashigaru1〜ashigaru6）"
+        },
+        "task_id": {
+          "type": "string",
+          "description": "タスクID"
+        },
+        "timestamp": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\+09:00)?$",
+          "description": "ISO 8601形式（JST推奨）"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["idle", "done", "failed", "blocked"],
+          "description": "報告状態"
+        },
+        "result": {
+          "$ref": "#/definitions/workerResult"
+        },
+        "error": {
+          "$ref": "#/definitions/errorInfo"
+        },
+        "blocked_by": {
+          "$ref": "#/definitions/blockedInfo"
+        }
+      },
+      "required": ["worker_id", "status"],
+      "additionalProperties": true
+    },
+    "testerReport": {
+      "type": "object",
+      "properties": {
+        "tester_id": {
+          "type": "string",
+          "pattern": "^metsuke[1-3]$",
+          "description": "目付ID（metsuke1〜metsuke3）"
+        },
+        "task_id": {
+          "type": "string",
+          "description": "タスクID"
+        },
+        "timestamp": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\+09:00)?$",
+          "description": "ISO 8601形式（JST推奨）"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["idle", "done", "failed", "blocked"],
+          "description": "報告状態"
+        },
+        "result": {
+          "$ref": "#/definitions/testerResult"
+        },
+        "error": {
+          "$ref": "#/definitions/errorInfo"
+        },
+        "blocked_by": {
+          "$ref": "#/definitions/blockedInfo"
+        }
+      },
+      "required": ["tester_id", "status"],
+      "additionalProperties": true
+    },
+    "workerResult": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "description": "結果概要"
+        },
+        "files_modified": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "変更したファイルリスト"
+        },
+        "files_created": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "作成したファイルリスト"
+        },
+        "notes": {
+          "type": "string",
+          "description": "備考"
+        }
+      }
+    },
+    "testerResult": {
+      "type": "object",
+      "properties": {
+        "summary": {
+          "type": "string",
+          "description": "検分結果概要"
+        },
+        "test_results": {
+          "type": "object",
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "passed": { "type": "integer", "minimum": 0 },
+            "failed": { "type": "integer", "minimum": 0 }
+          },
+          "description": "テスト結果サマリ"
+        },
+        "files_created": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "作成したファイルリスト"
+        },
+        "bugs_found": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/bugInfo" },
+          "description": "発見した不具合リスト"
+        },
+        "notes": {
+          "type": "string",
+          "description": "備考"
+        }
+      }
+    },
+    "bugInfo": {
+      "type": "object",
+      "properties": {
+        "description": {
+          "type": "string",
+          "description": "不具合の説明"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["critical", "high", "medium", "low"],
+          "description": "重大度"
+        },
+        "location": {
+          "type": "string",
+          "pattern": "^.+:\\d+$",
+          "description": "ファイル:行番号"
+        }
+      },
+      "required": ["description", "severity"]
+    },
+    "errorInfo": {
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string",
+          "description": "エラーメッセージ"
+        },
+        "error_type": {
+          "type": "string",
+          "enum": ["temporary", "permanent"],
+          "description": "エラー種別"
+        },
+        "retry_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "再試行回数"
+        },
+        "recoverable": {
+          "type": "boolean",
+          "description": "再試行可能か"
+        },
+        "next_action": {
+          "type": "string",
+          "description": "次のアクション"
+        }
+      }
+    },
+    "blockedInfo": {
+      "type": "object",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "description": "ブロック理由"
+        },
+        "needs": {
+          "type": "string",
+          "description": "解決に必要なもの"
+        }
+      }
+    }
+  }
+}
